@@ -8,7 +8,7 @@ import { articlePath } from "../../lib/slug";
 
 type PostType = "Online analysis" | "Research paper" | "Briefing" | "Report";
 type Section = "featured" | "latest" | "archive";
-
+ 
 type Post = {
   _id: string;
   page: string;
