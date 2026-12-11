@@ -1,4 +1,6 @@
+
 import React, { useEffect, useMemo, useState } from "react";
+import RichTextEditor, { isEmptyHtml } from "../../components/ui/RichTextEditor";
 import { uploadToCloudinarySigned } from "../../lib/cloudinaryUpload";
 import { getToken } from "../../api/api";
 
@@ -188,7 +190,7 @@ export default function AdminSecurityDiplomacy() {
       !form.date.trim() ||
       !form.imageUrl.trim() ||
       !form.excerpt.trim() ||
-      !form.body.trim()
+      isEmptyHtml(form.body)
     ) {
       setError("Required: section, type, title, author, date, image, excerpt, body");
       return;
@@ -392,7 +394,7 @@ export default function AdminSecurityDiplomacy() {
             />
           </div>
 
-          {/* Image upload */}
+          {/* Image upload (cover image) */}
           <div className="md:col-span-2">
             <label className="text-sm font-semibold text-slate-700">Image</label>
 
@@ -438,13 +440,19 @@ export default function AdminSecurityDiplomacy() {
             />
           </div>
 
+          {/* BODY: rich text editor (replaces the old textarea) */}
           <div className="md:col-span-2">
             <label className="text-sm font-semibold text-slate-700">Body</label>
-            <textarea
-              className="mt-1 w-full rounded-xl border border-brand-line px-3 py-2 text-sm"
-              rows={8}
+            <RichTextEditor
               value={form.body}
-              onChange={(e) => setForm((p) => ({ ...p, body: e.target.value }))}
+              onChange={(html) => setForm((p) => ({ ...p, body: html }))}
+              onUploadImage={async (file) => {
+                const { secureUrl } = await uploadToCloudinarySigned(file, {
+                  folder: folderForSection(page, form.section),
+                  onProgress: () => {},
+                });
+                return secureUrl;
+              }}
             />
           </div>
         </div>
