@@ -76,6 +76,7 @@ import AdminWomenEmpowerment from "./pages/admin/AdminWomenEmpowerment"
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import TermsOfUse from './pages/TermsOfUse'
 import Disclaimer from './pages/Disclaimer'
+import InstitutionArticle from './components/institutions/InstitutionArticle'
 
 
 export default function App() {
@@ -129,6 +130,16 @@ export default function App() {
        <Route path="/investment" element={<InvestmentLanding/>} />
        <Route path="/investment/energy-transition" element={<Energytransition/>} />
       <Route path="/investment/geopolitical-risk" element={<Geopoliticalrisk/>} />
+ <Route
+  path="/investment/geopolitical-risk/:slug"
+  element={
+    <InstitutionArticle
+      page="geopoliticalrisk"
+      basePath="/investment/geopolitical-risk"
+      backLabel="Geopolitical-Risk"
+    />
+  }
+/>
        <Route path="/investment/green-investment" element={<GreenInvestment/>} />
        <Route path="/investment/regulatory-reform" element={<Regulatoryreform/>} />
 
