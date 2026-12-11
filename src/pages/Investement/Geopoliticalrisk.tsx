@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageHeader from "../../components/ui/PageHeader";
-import { ArrowRight, FileText, Newspaper, X, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, FileText, Newspaper, ChevronLeft, ChevronRight } from "lucide-react";
 import clsx from "clsx";
+import { articlePath } from "../../lib/slug";
 
 type PostType = "Online analysis" | "Research paper" | "Briefing" | "Report";
 type Section = "featured" | "latest" | "archive";
@@ -22,6 +24,9 @@ type Post = {
   sortOrder: number;
   isPublished: boolean;
 };
+
+// MUST be the same as this page's route in App.tsx
+const BASE_PATH = "/investment/geopolitical-risk";
 
 function TypePill({ type }: { type: PostType }) {
   const icon =
@@ -47,72 +52,7 @@ function DividerTitle({ title }: { title: string }) {
   );
 }
 
-function ExpandArticle({ post, onClose }: { post: Post; onClose: () => void }) {
-  return (
-    <div className="mt-6 overflow-hidden rounded-3xl border border-brand-line bg-white shadow-card">
-      <div className="flex items-start justify-between gap-4 border-b border-brand-line p-6">
-        <div className="min-w-0">
-          <TypePill type={post.type} />
-          <h3 className="mt-3 font-heading text-2xl font-semibold text-slate-900">{post.title}</h3>
-          {post.subtitle && <p className="mt-2 text-sm text-slate-600">{post.subtitle}</p>}
-          <p className="mt-3 text-xs text-slate-500">
-            By <span className="font-semibold text-slate-700">{post.author}</span> • {post.date}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-brand-line hover:bg-brand-mist"
-          aria-label="Close article"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
-
-      <div className="grid gap-6 p-6 md:grid-cols-12 md:items-start">
-        <div className="md:col-span-5">
-          <img
-            src={post.imageUrl}
-            alt={post.title}
-            className="w-full rounded-2xl border border-brand-line object-cover"
-          />
-        </div>
-
-        <article className="md:col-span-7">
-          <p className="whitespace-pre-line text-sm leading-7 text-slate-700">{post.body}</p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-navy px-5 py-3 text-sm font-semibold text-white hover:bg-brand-navy2"
-            >
-              Request institutional access <ArrowRight className="h-4 w-4" />
-            </Link>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex items-center gap-2 rounded-xl border border-brand-line bg-white px-5 py-3 text-sm font-semibold text-brand-navy hover:bg-brand-mist"
-            >
-              Close
-            </button>
-          </div>
-        </article>
-      </div>
-    </div>
-  );
-}
-
-function SliderSection({
-  title,
-  items,
-  onRead,
-}: {
-  title: string;
-  items: Post[];
-  onRead: (id: string) => void;
-}) {
+function SliderSection({ title, items }: { title: string; items: Post[] }) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
 
   function scrollByCards(dir: "left" | "right") {
@@ -166,13 +106,12 @@ function SliderSection({
 
                 <div className="mt-5 flex items-center justify-between">
                   <p className="text-xs text-slate-500">{p.date}</p>
-                  <button
-                    type="button"
-                    onClick={() => onRead(p._id)}
+                  <Link
+                    to={articlePath(BASE_PATH, p)}
                     className="inline-flex items-center gap-2 text-sm font-semibold text-brand-blue hover:underline"
                   >
                     Read <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </Link>
                 </div>
 
                 <div className="mt-2 text-xs text-slate-500">
@@ -193,19 +132,13 @@ function SliderSection({
 
 export default function SecurityDiplomacy() {
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-  const page = "geopoliticalrisk"; 
+  const page = "geopoliticalrisk";
 
   const [featured, setFeatured] = useState<Post[]>([]);
   const [latest, setLatest] = useState<Post[]>([]);
   const [archive, setArchive] = useState<Post[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-
-  const [openId, setOpenId] = useState<string | null>(null);
-  const readingRef = useRef<HTMLDivElement | null>(null);
-
-  const allPosts = useMemo(() => [...featured, ...latest, ...archive], [featured, latest, archive]);
-  const openPost = openId ? allPosts.find((p) => p._id === openId) : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -240,17 +173,10 @@ export default function SecurityDiplomacy() {
     };
   }, [API_BASE, page]);
 
-  useEffect(() => {
-    if (!openId) return;
-    requestAnimationFrame(() => {
-      readingRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }, [openId]);
-
   return (
     <div>
       <PageHeader
-      variant="gradient"
+        variant="gradient"
         eyebrow="Geopolitical-Risk"
         title="Geopolitical-Risk"
         description="Featured analysis, latest research papers, and archive — optimized for scanning and deep reading on the same page."
@@ -266,7 +192,6 @@ export default function SecurityDiplomacy() {
       />
 
       <section className="bg-white">
-        {/* ✅ wider container so it looks like your screenshots (space on both sides) */}
         <div className="mx-auto max-w-7xl px-4 py-12">
           {error && (
             <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -275,12 +200,11 @@ export default function SecurityDiplomacy() {
           )}
           {loading && <div className="text-sm text-slate-600">Loading…</div>}
 
-          {/* ✅ Featured (big blocks like screenshot #1) */}
+          {/* Featured */}
           <DividerTitle title="Featured" />
           <div className="space-y-10">
             {featured.map((p, idx) => {
               const flip = idx % 2 === 1;
-              const isOpen = openId === p._id;
 
               return (
                 <div
@@ -312,14 +236,12 @@ export default function SecurityDiplomacy() {
                           By <span className="font-semibold text-slate-700">{p.author}</span> • {p.date}
                         </p>
 
-                        <button
-                          type="button"
-                          onClick={() => setOpenId((curr) => (curr === p._id ? null : p._id))}
+                        <Link
+                          to={articlePath(BASE_PATH, p)}
                           className="inline-flex items-center gap-2 rounded-xl bg-brand-navy px-5 py-3 text-sm font-semibold text-white hover:bg-brand-navy2"
                         >
-                          {isOpen ? "Hide" : "Read"}{" "}
-                          <ChevronDown className={clsx("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
-                        </button>
+                          Read <ArrowRight className="h-4 w-4" />
+                        </Link>
                       </div>
                     </div>
                   </div>
@@ -330,29 +252,9 @@ export default function SecurityDiplomacy() {
             {!loading && featured.length === 0 && <div className="text-sm text-slate-600">No featured posts yet.</div>}
           </div>
 
-          {/* ✅ Latest Research Papers slider (screenshot #2 vibe) */}
-          <SliderSection
-            title="Latest research papers"
-            items={latest}
-            onRead={(id) => setOpenId(id)}
-          />
+          <SliderSection title="Latest research papers" items={latest} />
 
-          {/* ✅ Archive (same slider style as requested) */}
-          <SliderSection
-            title="Archive"
-            items={archive}
-            onRead={(id) => setOpenId(id)}
-          />
-
-          {/* ✅ Reading */}
-          {openPost && (
-            <div ref={readingRef} className="mt-12 scroll-mt-40">
-              <DividerTitle title="Reading" />
-              <div className="mx-auto max-w-5xl">
-                <ExpandArticle post={openPost} onClose={() => setOpenId(null)} />
-              </div>
-            </div>
-          )}
+          <SliderSection title="Archive" items={archive} />
         </div>
       </section>
     </div>
