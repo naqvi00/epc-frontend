@@ -7,7 +7,7 @@ export function slugify(input: string) {
     .replace(/&/g, " and ")
     .replace(/['’]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/^-+|-+$/g, "") 
     .slice(0, 80)
     .replace(/-+$/g, "");
   return s || "article";
