@@ -6,7 +6,7 @@ import { getToken } from "../../api/api";
 type PostType = "Online analysis" | "Research paper" | "Briefing" | "Report";
 type SectionType = "featured" | "latest" | "archive";
 
-type Item = {
+type Item = { 
   _id: string;
   page: string;
   section: SectionType;
