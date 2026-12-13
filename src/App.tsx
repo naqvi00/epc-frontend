@@ -14,7 +14,6 @@ import TopicsListing from './pages/insights/TopicsListing'
 import RegionsListing from './pages/insights/RegionsListing'
 import ArticlesListing from './pages/insights/ArticlesListing'
 import PublicationsLanding from './pages/publications/PublicationsLanding'
-import PublicationsListing from './pages/publications/PublicationsListing'
 import EventsLanding from './pages/events/EventsLanding'
 import UpcomingEvents from './pages/events/UpcomingEvents'
 import PastEvents from './pages/events/PastEvents'
@@ -103,7 +102,7 @@ export default function App() {
         <Route path="/insights/all" element={<ArticlesListing />} />
 
         <Route path="/publications" element={<PublicationsLanding />} />
-        <Route path="/publications/library" element={<PublicationsListing />} />
+        <Route path="/publications/library" element={<Navigate to="/publications" replace />} />
 
         <Route path="/events" element={<EventsLanding />} />
         <Route path="/events/upcoming" element={<UpcomingEvents />} />
@@ -129,6 +128,16 @@ export default function App() {
 
        <Route path="/investment" element={<InvestmentLanding/>} />
        <Route path="/investment/energy-transition" element={<Energytransition/>} />
+       <Route
+  path="/investment/energy-transition/:slug"
+  element={
+    <InstitutionArticle
+      page="energytransition"
+      basePath="/investment/energy-transition"
+      backLabel="Energy-Transition"
+    />
+  }
+/>
       <Route path="/investment/geopolitical-risk" element={<Geopoliticalrisk/>} />
  <Route
   path="/investment/geopolitical-risk/:slug"
@@ -141,6 +150,16 @@ export default function App() {
   }
 />
        <Route path="/investment/green-investment" element={<GreenInvestment/>} />
+       <Route
+  path="/investment/green-investment/:slug"
+  element={
+    <InstitutionArticle
+      page="greeninvestment"
+      basePath="/investment/green-investment"
+      backLabel="Green-Investment"
+    />
+  }
+/>
        <Route path="/investment/regulatory-reform" element={<Regulatoryreform/>} />
 
 
