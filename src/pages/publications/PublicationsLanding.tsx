@@ -7,7 +7,7 @@ import { ArrowRight, BookOpen, FileText, Layers, Newspaper, Search, X } from "lu
 import PageHeader from "../../components/ui/PageHeader";
 import { ALL_PAGE_KEYS, PAGE_INDEX, topics } from "../../content/publicationTopics";
 import type { SubTopic, Topic } from "../../content/publicationTopics";
-
+ 
 type PostType = "Online analysis" | "Research paper" | "Briefing" | "Report";
 
 type LatestPost = {
